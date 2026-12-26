@@ -5,7 +5,7 @@ Send SMS, email and WhatsApp messages, make calls and manage numbers. Needs Pyth
 ## Install
 
 ```bash
-pip install git+https://github.com/par-infinity/parinfinity-python.git
+pip install parinfinity
 ```
 
 ## Use
