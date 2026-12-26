@@ -17,7 +17,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://par-infinity.com"
+Homepage = "https://par-infinity.com/developers/sdks/"
+Documentation = "https://par-infinity.com/developers/api/"
+Source = "https://github.com/par-infinity/parinfinity-python"
 
 [dependency-groups]
 dev = [

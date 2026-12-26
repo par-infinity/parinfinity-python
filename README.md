@@ -2,6 +2,8 @@
 
 Send SMS, email and WhatsApp messages, make calls and manage numbers. Needs Python 3.11 or newer.
 
+[SDK page](https://par-infinity.com/developers/sdks/) | [API reference](https://par-infinity.com/developers/api/)
+
 ## Install
 
 ```bash
