@@ -41,7 +41,7 @@ class SendWhatsappMessageRequest(BaseModel):
     filename: Optional[StrictStr] = Field(default=None, description="File name shown for a document.")
     template_id: Optional[StrictStr] = Field(default=None, description="Required for `template`.")
     header_variable: Optional[StrictStr] = None
-    body_variables: Optional[StrictStr] = Field(default=None, description="Values of the template text, in order, separated by commas.")
+    body_variables: Optional[StrictStr] = Field(default=None, description="Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text.")
     url_variable: Optional[StrictStr] = None
     interactive_id: Optional[StrictStr] = Field(default=None, description="Required for `interactive`.")
     replied_by: Optional[StrictStr] = Field(default=None, description="Optional. A name to store with the message.")

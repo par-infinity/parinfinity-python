@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 **filename** | **str** | File name shown for a document. | [optional] 
 **template_id** | **str** | Required for &#x60;template&#x60;. | [optional] 
 **header_variable** | **str** |  | [optional] 
-**body_variables** | **str** | Values of the template text, in order, separated by commas. | [optional] 
+**body_variables** | **str** | Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text. | [optional] 
 **url_variable** | **str** |  | [optional] 
 **interactive_id** | **str** | Required for &#x60;interactive&#x60;. | [optional] 
 **replied_by** | **str** | Optional. A name to store with the message. | [optional] 

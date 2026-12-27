@@ -33,7 +33,8 @@ What to send depends on `message_type`:
 - `interactive`: `interactive_id`.
 
 The answer is `200` also when WhatsApp refused the message: check `status` (`sent` or `failed`). A number that opted
-out of your WhatsApp messages answers `403`. An unknown `from` number answers `405`.
+out of your WhatsApp messages, a country blocked in your WhatsApp rates, an account without active WhatsApp and a
+reached spending limit answer `403`. An unknown `from` number answers `405`.
 
 
 ### Example

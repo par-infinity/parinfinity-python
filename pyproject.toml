@@ -1,6 +1,6 @@
 [project]
 name = "parinfinity"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python SDK for the PAR Infinity CPaaS API"
 authors = [{name = "PAR Infinity"}]
 license = "MIT"
