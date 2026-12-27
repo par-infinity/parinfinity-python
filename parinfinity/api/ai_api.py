@@ -15,11 +15,16 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictBytes, StrictStr, field_validator
+from pydantic import Field, StrictBytes, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Optional, Tuple, Union
 from typing_extensions import Annotated
+from parinfinity.models.ai_model import AIModel
+from parinfinity.models.ai_model_list import AIModelList
 from parinfinity.models.ai_request import AIRequest
 from parinfinity.models.chat_completion_request import ChatCompletionRequest
+from parinfinity.models.open_ai_chat_request import OpenAIChatRequest
+from parinfinity.models.open_ai_chat_response import OpenAIChatResponse
+from parinfinity.models.open_ai_transcription import OpenAITranscription
 
 from parinfinity.api_client import ApiClient, RequestSerialized
 from parinfinity.api_response import ApiResponse
@@ -42,8 +47,8 @@ class AIApi:
     @validate_call
     def create_chat_completion(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         chat_completion_request: ChatCompletionRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -59,12 +64,12 @@ class AIApi:
     ) -> AIRequest:
         """Chat completion
 
-        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
+        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param chat_completion_request: (required)
         :type chat_completion_request: ChatCompletionRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -88,8 +93,8 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_chat_completion_serialize(
-            idempotency_key=idempotency_key,
             chat_completion_request=chat_completion_request,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -108,7 +113,6 @@ class AIApi:
             '413': "AIErrorResponse",
             '415': "AIErrorResponse",
             '429': "AIErrorResponse",
-            '501': "AIErrorResponse",
             '502': "AIRequest",
             '503': "AIErrorResponse",
         }
@@ -126,8 +130,8 @@ class AIApi:
     @validate_call
     def create_chat_completion_with_http_info(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         chat_completion_request: ChatCompletionRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -143,12 +147,12 @@ class AIApi:
     ) -> ApiResponse[AIRequest]:
         """Chat completion
 
-        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
+        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param chat_completion_request: (required)
         :type chat_completion_request: ChatCompletionRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -172,8 +176,8 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_chat_completion_serialize(
-            idempotency_key=idempotency_key,
             chat_completion_request=chat_completion_request,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -192,7 +196,6 @@ class AIApi:
             '413': "AIErrorResponse",
             '415': "AIErrorResponse",
             '429': "AIErrorResponse",
-            '501': "AIErrorResponse",
             '502': "AIRequest",
             '503': "AIErrorResponse",
         }
@@ -210,8 +213,8 @@ class AIApi:
     @validate_call
     def create_chat_completion_without_preload_content(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         chat_completion_request: ChatCompletionRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -227,12 +230,12 @@ class AIApi:
     ) -> RESTResponseType:
         """Chat completion
 
-        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
+        Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param chat_completion_request: (required)
         :type chat_completion_request: ChatCompletionRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -256,8 +259,8 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_chat_completion_serialize(
-            idempotency_key=idempotency_key,
             chat_completion_request=chat_completion_request,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -276,7 +279,6 @@ class AIApi:
             '413': "AIErrorResponse",
             '415': "AIErrorResponse",
             '429': "AIErrorResponse",
-            '501': "AIErrorResponse",
             '502': "AIRequest",
             '503': "AIErrorResponse",
         }
@@ -289,8 +291,8 @@ class AIApi:
 
     def _create_chat_completion_serialize(
         self,
-        idempotency_key,
         chat_completion_request,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -368,11 +370,732 @@ class AIApi:
 
 
     @validate_call
+    def create_open_ai_chat_completion(
+        self,
+        open_ai_chat_request: OpenAIChatRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> OpenAIChatResponse:
+        """Chat completion (OpenAI format)
+
+        The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+
+        :param open_ai_chat_request: (required)
+        :type open_ai_chat_request: OpenAIChatRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_chat_completion_serialize(
+            open_ai_chat_request=open_ai_chat_request,
+            idempotency_key=idempotency_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAIChatResponse",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def create_open_ai_chat_completion_with_http_info(
+        self,
+        open_ai_chat_request: OpenAIChatRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[OpenAIChatResponse]:
+        """Chat completion (OpenAI format)
+
+        The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+
+        :param open_ai_chat_request: (required)
+        :type open_ai_chat_request: OpenAIChatRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_chat_completion_serialize(
+            open_ai_chat_request=open_ai_chat_request,
+            idempotency_key=idempotency_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAIChatResponse",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def create_open_ai_chat_completion_without_preload_content(
+        self,
+        open_ai_chat_request: OpenAIChatRequest,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Chat completion (OpenAI format)
+
+        The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+
+        :param open_ai_chat_request: (required)
+        :type open_ai_chat_request: OpenAIChatRequest
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_chat_completion_serialize(
+            open_ai_chat_request=open_ai_chat_request,
+            idempotency_key=idempotency_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAIChatResponse",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _create_open_ai_chat_completion_serialize(
+        self,
+        open_ai_chat_request,
+        idempotency_key,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        if idempotency_key is not None:
+            self.api_client._set_header(_header_params, 'Idempotency-Key', idempotency_key)
+        # process the form parameters
+        # process the body parameter
+        if open_ai_chat_request is not None:
+            _body_params = open_ai_chat_request
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'text/event-stream'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            self.api_client._set_header(_header_params, 'Content-Type', _content_type)
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                self.api_client._set_header(_header_params, 'Content-Type', _default_content_type)
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'ApiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/ai/openai/chat/completions/',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def create_open_ai_transcription(
+        self,
+        file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
+        model: StrictStr,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        language: Optional[StrictStr] = None,
+        prompt: Optional[StrictStr] = None,
+        temperature: Optional[Union[StrictFloat, StrictInt]] = None,
+        response_format: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> OpenAITranscription:
+        """Transcribe audio (OpenAI format)
+
+        Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+
+        :param file: The audio file. Size and length are limited by your account. (required)
+        :type file: bytes
+        :param model: (required)
+        :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param language:
+        :type language: str
+        :param prompt:
+        :type prompt: str
+        :param temperature:
+        :type temperature: float
+        :param response_format:
+        :type response_format: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_transcription_serialize(
+            file=file,
+            model=model,
+            idempotency_key=idempotency_key,
+            language=language,
+            prompt=prompt,
+            temperature=temperature,
+            response_format=response_format,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAITranscription",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def create_open_ai_transcription_with_http_info(
+        self,
+        file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
+        model: StrictStr,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        language: Optional[StrictStr] = None,
+        prompt: Optional[StrictStr] = None,
+        temperature: Optional[Union[StrictFloat, StrictInt]] = None,
+        response_format: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[OpenAITranscription]:
+        """Transcribe audio (OpenAI format)
+
+        Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+
+        :param file: The audio file. Size and length are limited by your account. (required)
+        :type file: bytes
+        :param model: (required)
+        :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param language:
+        :type language: str
+        :param prompt:
+        :type prompt: str
+        :param temperature:
+        :type temperature: float
+        :param response_format:
+        :type response_format: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_transcription_serialize(
+            file=file,
+            model=model,
+            idempotency_key=idempotency_key,
+            language=language,
+            prompt=prompt,
+            temperature=temperature,
+            response_format=response_format,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAITranscription",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def create_open_ai_transcription_without_preload_content(
+        self,
+        file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
+        model: StrictStr,
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
+        language: Optional[StrictStr] = None,
+        prompt: Optional[StrictStr] = None,
+        temperature: Optional[Union[StrictFloat, StrictInt]] = None,
+        response_format: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Transcribe audio (OpenAI format)
+
+        Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+
+        :param file: The audio file. Size and length are limited by your account. (required)
+        :type file: bytes
+        :param model: (required)
+        :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
+        :param language:
+        :type language: str
+        :param prompt:
+        :type prompt: str
+        :param temperature:
+        :type temperature: float
+        :param response_format:
+        :type response_format: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_open_ai_transcription_serialize(
+            file=file,
+            model=model,
+            idempotency_key=idempotency_key,
+            language=language,
+            prompt=prompt,
+            temperature=temperature,
+            response_format=response_format,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "OpenAITranscription",
+            '400': "OpenAIErrorResponse",
+            '401': "OpenAIErrorResponse",
+            '402': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '409': "OpenAIErrorResponse",
+            '413': "OpenAIErrorResponse",
+            '415': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '502': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _create_open_ai_transcription_serialize(
+        self,
+        file,
+        model,
+        idempotency_key,
+        language,
+        prompt,
+        temperature,
+        response_format,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        if idempotency_key is not None:
+            self.api_client._set_header(_header_params, 'Idempotency-Key', idempotency_key)
+        # process the form parameters
+        if file is not None:
+            _files['file'] = file
+        if model is not None:
+            _form_params.append(('model', model))
+        if language is not None:
+            _form_params.append(('language', language))
+        if prompt is not None:
+            _form_params.append(('prompt', prompt))
+        if temperature is not None:
+            _form_params.append(('temperature', temperature))
+        if response_format is not None:
+            _form_params.append(('response_format', response_format))
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'text/plain'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            self.api_client._set_header(_header_params, 'Content-Type', _content_type)
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'multipart/form-data'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                self.api_client._set_header(_header_params, 'Content-Type', _default_content_type)
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'ApiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/ai/openai/audio/transcriptions/',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def create_transcription(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
         model: Annotated[StrictStr, Field(description="A model enabled for your account.")],
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         extra_args: Annotated[Optional[StrictStr], Field(description="Optional JSON text with `language`, `prompt` or `temperature`.")] = None,
         var_async: Annotated[Optional[StrictStr], Field(description="`false`: wait for the result.")] = None,
         _request_timeout: Union[
@@ -392,12 +1115,12 @@ class AIApi:
 
         Turn an audio file into text. By default the file is queued and the answer is `202`: ask for the result with **Get an AI request**. With `async` = `false` the answer has the result. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param file: The audio file. Size and length are limited by your account. (required)
         :type file: bytes
         :param model: A model enabled for your account. (required)
         :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param extra_args: Optional JSON text with `language`, `prompt` or `temperature`.
         :type extra_args: str
         :param var_async: `false`: wait for the result.
@@ -425,9 +1148,9 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_transcription_serialize(
-            idempotency_key=idempotency_key,
             file=file,
             model=model,
+            idempotency_key=idempotency_key,
             extra_args=extra_args,
             var_async=var_async,
             _request_auth=_request_auth,
@@ -465,9 +1188,9 @@ class AIApi:
     @validate_call
     def create_transcription_with_http_info(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
         model: Annotated[StrictStr, Field(description="A model enabled for your account.")],
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         extra_args: Annotated[Optional[StrictStr], Field(description="Optional JSON text with `language`, `prompt` or `temperature`.")] = None,
         var_async: Annotated[Optional[StrictStr], Field(description="`false`: wait for the result.")] = None,
         _request_timeout: Union[
@@ -487,12 +1210,12 @@ class AIApi:
 
         Turn an audio file into text. By default the file is queued and the answer is `202`: ask for the result with **Get an AI request**. With `async` = `false` the answer has the result. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param file: The audio file. Size and length are limited by your account. (required)
         :type file: bytes
         :param model: A model enabled for your account. (required)
         :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param extra_args: Optional JSON text with `language`, `prompt` or `temperature`.
         :type extra_args: str
         :param var_async: `false`: wait for the result.
@@ -520,9 +1243,9 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_transcription_serialize(
-            idempotency_key=idempotency_key,
             file=file,
             model=model,
+            idempotency_key=idempotency_key,
             extra_args=extra_args,
             var_async=var_async,
             _request_auth=_request_auth,
@@ -560,9 +1283,9 @@ class AIApi:
     @validate_call
     def create_transcription_without_preload_content(
         self,
-        idempotency_key: Annotated[str, Field(min_length=8, strict=True, max_length=128, description="8 to 128 characters, different for each new request.")],
         file: Annotated[Union[StrictBytes, StrictStr, Tuple[StrictStr, StrictBytes]], Field(description="The audio file. Size and length are limited by your account.")],
         model: Annotated[StrictStr, Field(description="A model enabled for your account.")],
+        idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=8, strict=True, max_length=128)]], Field(description="Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.")] = None,
         extra_args: Annotated[Optional[StrictStr], Field(description="Optional JSON text with `language`, `prompt` or `temperature`.")] = None,
         var_async: Annotated[Optional[StrictStr], Field(description="`false`: wait for the result.")] = None,
         _request_timeout: Union[
@@ -582,12 +1305,12 @@ class AIApi:
 
         Turn an audio file into text. By default the file is queued and the answer is `202`: ask for the result with **Get an AI request**. With `async` = `false` the answer has the result. 
 
-        :param idempotency_key: 8 to 128 characters, different for each new request. (required)
-        :type idempotency_key: str
         :param file: The audio file. Size and length are limited by your account. (required)
         :type file: bytes
         :param model: A model enabled for your account. (required)
         :type model: str
+        :param idempotency_key: Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+        :type idempotency_key: str
         :param extra_args: Optional JSON text with `language`, `prompt` or `temperature`.
         :type extra_args: str
         :param var_async: `false`: wait for the result.
@@ -615,9 +1338,9 @@ class AIApi:
         """ # noqa: E501
 
         _param = self._create_transcription_serialize(
-            idempotency_key=idempotency_key,
             file=file,
             model=model,
+            idempotency_key=idempotency_key,
             extra_args=extra_args,
             var_async=var_async,
             _request_auth=_request_auth,
@@ -650,9 +1373,9 @@ class AIApi:
 
     def _create_transcription_serialize(
         self,
-        idempotency_key,
         file,
         model,
+        idempotency_key,
         extra_args,
         var_async,
         _request_auth,
@@ -722,6 +1445,285 @@ class AIApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/ai/audio/transcriptions/',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ai_model(
+        self,
+        model_id: StrictStr,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AIModel:
+        """Get a model (OpenAI format)
+
+        One model your account can use. 
+
+        :param model_id: (required)
+        :type model_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ai_model_serialize(
+            model_id=model_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModel",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '404': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ai_model_with_http_info(
+        self,
+        model_id: StrictStr,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AIModel]:
+        """Get a model (OpenAI format)
+
+        One model your account can use. 
+
+        :param model_id: (required)
+        :type model_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ai_model_serialize(
+            model_id=model_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModel",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '404': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ai_model_without_preload_content(
+        self,
+        model_id: StrictStr,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get a model (OpenAI format)
+
+        One model your account can use. 
+
+        :param model_id: (required)
+        :type model_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ai_model_serialize(
+            model_id=model_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModel",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '404': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ai_model_serialize(
+        self,
+        model_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if model_id is not None:
+            _path_params['model_id'] = model_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'ApiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/ai/openai/models/{model_id}/',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1007,6 +2009,267 @@ class AIApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/ai/requests/{request_id}/',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def list_ai_models(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AIModelList:
+        """List models (OpenAI format)
+
+        The models your account can use now. 
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_ai_models_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModelList",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def list_ai_models_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AIModelList]:
+        """List models (OpenAI format)
+
+        The models your account can use now. 
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_ai_models_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModelList",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def list_ai_models_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List models (OpenAI format)
+
+        The models your account can use now. 
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_ai_models_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AIModelList",
+            '401': "OpenAIErrorResponse",
+            '403': "OpenAIErrorResponse",
+            '405': "OpenAIErrorResponse",
+            '429': "OpenAIErrorResponse",
+            '503': "OpenAIErrorResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_ai_models_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'ApiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/ai/openai/models/',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

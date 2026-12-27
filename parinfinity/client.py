@@ -22,6 +22,7 @@ from parinfinity.api.email_api import EmailApi
 from parinfinity.api.flow_api import FlowApi
 from parinfinity.api.media_api import MediaApi
 from parinfinity.api.numbers_api import NumbersApi
+from parinfinity.api.rcs_api import RCSApi
 from parinfinity.api.sms_api import SMSApi
 from parinfinity.api.voice_api import VoiceApi
 from parinfinity.api.whats_app_api import WhatsAppApi
@@ -67,7 +68,7 @@ class _Transport(ApiClient):
         self._timeout = timeout
         self._max_retries = max_retries
         self._max_wait = max_wait
-        self.user_agent = "parinfinity-python/0.1.1"
+        self.user_agent = "parinfinity-python/0.2.0"
 
     def call_api(self, method, url, header_params=None, body=None, post_params=None, _request_timeout=None):
         attempt = 0
@@ -171,6 +172,7 @@ class Client:
         self.voice = VoiceApi(self.api_client)
         self.email = EmailApi(self.api_client)
         self.whatsapp = WhatsAppApi(self.api_client)
+        self.rcs = RCSApi(self.api_client)
         self.media = MediaApi(self.api_client)
         self.flow = FlowApi(self.api_client)
         self.ai = AIApi(self.api_client)

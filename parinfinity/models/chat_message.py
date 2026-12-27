@@ -28,7 +28,7 @@ class ChatMessage(BaseModel):
     ChatMessage
     """ # noqa: E501
     role: StrictStr
-    content: Optional[StrictStr] = Field(default=None, description="Text. May be null only for an `assistant` message with `tool_calls`.")
+    content: Optional[Any] = Field(default=None, description="Text, or a list of parts (text and, for some models, images). May be null only for an `assistant` message with `tool_calls`.")
     tool_calls: Optional[List[Dict[str, Any]]] = None
     tool_call_id: Optional[StrictStr] = Field(default=None, description="Required for the role `tool`.")
     __properties: ClassVar[List[str]] = ["role", "content", "tool_calls", "tool_call_id"]

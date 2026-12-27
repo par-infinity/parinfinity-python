@@ -2,6 +2,8 @@ import hashlib, hmac, json, socket, time
 import pytest
 from parinfinity import client as c, webhooks
 from parinfinity.exceptions import ApiException, NotFoundException, UnauthorizedException
+from parinfinity.models import (ChatCompletionRequest, ChatContentPart, ChatContentPartImageUrl, ChatMessage,
+                                OpenAIChatRequest)
 from server import KEY, Server
 
 SENT = {"json": {"status": "ok", "message": "Message Sent", "origination_message_id": "abc"}}
@@ -138,3 +140,31 @@ def test_trunk_update_never_sends_null(srv):
     srv.answers = [{"json": {"status": "ok"}}]
     make(srv).numbers.inbound_trunk_update("t1", Update(label="New", transport=None, strip=None, prefix=None, suffix=None))
     assert json.loads(srv.calls[0][3]) == {"label": "New"}
+
+
+CHAT = {"id": "1", "object": "chat.completion", "created": 1, "model": "m", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hi"}}]}
+
+
+def test_chat_text_and_image(srv):
+    srv.answers = [{"json": CHAT}]
+    parts = [ChatContentPart(type="text", text="What is this?"),
+             ChatContentPart(type="image_url", image_url=ChatContentPartImageUrl(url="https://example.com/a.png"))]
+    raw = [{"type": "text", "text": "What is this?"}, {"type": "image_url", "image_url": {"url": "https://example.com/a.png"}}]
+    ai = c.Client(KEY, host=srv.url).ai
+    for content in ("Hello", parts, raw):
+        answer = ai.create_open_ai_chat_completion(OpenAIChatRequest(model="m", messages=[ChatMessage(role="user", content=content)]))
+        assert answer.choices[0].message.content == "Hi"
+    sent = [json.loads(c[3])["messages"][0]["content"] for c in srv.calls]
+    assert sent == ["Hello", raw, raw]
+
+
+@pytest.mark.parametrize("answer", [{"raw": b'data: {"id": "1"}\n\ndata: [DONE]\n\n', "type": "text/event-stream", "signature": ""},
+                                    {"raw": b"Hello\n", "type": "text/plain; charset=utf-8", "signature": ""}])
+def test_stream_and_plain_text_are_not_supported(srv, answer):
+    """The README says so. When this fails, they work: change the README."""
+    srv.answers = [answer]
+    ai, messages = c.Client(KEY, host=srv.url).ai, [ChatMessage(role="user", content="Hello")]
+    for call in (lambda: ai.create_open_ai_chat_completion(OpenAIChatRequest(model="m", stream=True, messages=messages)),
+                 lambda: ai.create_chat_completion(ChatCompletionRequest(model="m", stream=True, messages=messages)),
+                 lambda: ai.create_open_ai_transcription(("a.mp3", b"x"), "m", response_format="text")):
+        with pytest.raises(Exception): print("NOFAIL", repr(call()))

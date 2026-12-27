@@ -28,7 +28,7 @@ from pydantic_core import to_jsonable_python
 
 class ChatExtraArgs(BaseModel):
     """
-    Optional model settings. No other names are accepted.
+    Optional model settings. They can also be given next to `model`, without `extra_args`. No other names are accepted.
     """ # noqa: E501
     temperature: Optional[Union[StrictFloat, StrictInt]] = None
     top_p: Optional[Union[StrictFloat, StrictInt]] = None

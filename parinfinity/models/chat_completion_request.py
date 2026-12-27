@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from parinfinity.models.chat_extra_args import ChatExtraArgs
@@ -33,8 +33,9 @@ class ChatCompletionRequest(BaseModel):
     model: StrictStr = Field(description="A model enabled for your account.", json_schema_extra={"examples": ["your-model"]})
     messages: Annotated[List[ChatMessage], Field(min_length=1, max_length=200)] = Field(description="The conversation so far, oldest first.", json_schema_extra={"examples": [[{"role": "user", "content": "Hello"}]]})
     max_output_tokens: Optional[Annotated[int, Field(strict=True, ge=1)]] = Field(default=None, description="Most tokens the answer may have. The highest value is a limit of your account.")
+    stream: Optional[StrictBool] = Field(default=False, description="`true`: the answer comes in parts, as server-sent events.")
     extra_args: Optional[ChatExtraArgs] = None
-    __properties: ClassVar[List[str]] = ["model", "messages", "max_output_tokens", "extra_args"]
+    __properties: ClassVar[List[str]] = ["model", "messages", "max_output_tokens", "stream", "extra_args"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -99,6 +100,7 @@ class ChatCompletionRequest(BaseModel):
             "model": obj.get("model"),
             "messages": [ChatMessage.from_dict(_item) for _item in obj["messages"]] if obj.get("messages") is not None else None,
             "max_output_tokens": obj.get("max_output_tokens"),
+            "stream": obj.get("stream") if obj.get("stream") is not None else False,
             "extra_args": ChatExtraArgs.from_dict(obj["extra_args"]) if obj.get("extra_args") is not None else None
         })
         return _obj

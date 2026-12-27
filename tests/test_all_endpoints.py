@@ -41,7 +41,7 @@ def sample(s, depth=0):
     t = s.get("type")
     if t == "object" or "properties" in s:
         return {k: sample(v, depth + 1) for k, v in s.get("properties", {}).items()} if depth < 9 else {}
-    if t == "array": return [sample(s["items"], depth + 1)]
+    if t == "array": return [sample(s["items"], depth + 1)] * max(1, s.get("minItems", 1))
     return {"integer": max(1, s.get("minimum", 1)), "number": 1.5, "boolean": True}.get(t, "x" * max(6, s.get("minLength", 0)))
 
 
@@ -50,7 +50,7 @@ def norm(s): return re.sub("[^a-z0-9]", "", s.lower())
 
 def find(client, op):
     for area in (client.sms.api, client.account, client.numbers, client.voice, client.email, client.whatsapp,
-                 client.media, client.flow, client.ai):
+                 client.rcs, client.media, client.flow, client.ai):
         for name in dir(area):
             if norm(name) == norm(op["operationId"]): return getattr(area, name)
     raise AssertionError("no SDK method for " + op["operationId"])

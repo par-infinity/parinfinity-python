@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **model** | **str** | A model enabled for your account. | 
 **messages** | [**List[ChatMessage]**](ChatMessage.md) | The conversation so far, oldest first. | 
 **max_output_tokens** | **int** | Most tokens the answer may have. The highest value is a limit of your account. | [optional] 
+**stream** | **bool** | &#x60;true&#x60;: the answer comes in parts, as server-sent events. | [optional] [default to False]
 **extra_args** | [**ChatExtraArgs**](ChatExtraArgs.md) |  | [optional] 
 
 ## Example

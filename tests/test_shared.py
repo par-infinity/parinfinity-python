@@ -22,7 +22,7 @@ def test_redirect_is_not_followed():
     assert e.value.status == 302 and calls("stolen") == []
 
 def test_upload_is_repeated_whole_after_429():
-    make("limited").ai.create_transcription("order-1042-summary", ("a.mp3", b"file-content"), "your-model")
+    make("limited").ai.create_transcription(("a.mp3", b"file-content"), "your-model", idempotency_key="order-1042-summary")
 
 def test_bundle_category_id_is_not_a_uuid():
     package = make("ok").numbers.inbound_packages().data[0]

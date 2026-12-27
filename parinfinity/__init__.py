@@ -14,7 +14,7 @@
 """  # noqa: E501
 
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 # Define package exports
 __all__ = [
@@ -24,6 +24,7 @@ __all__ = [
     "FlowApi",
     "MediaApi",
     "NumbersApi",
+    "RCSApi",
     "SMSApi",
     "VoiceApi",
     "WhatsAppApi",
@@ -46,12 +47,16 @@ __all__ = [
     "AIErrorResponse",
     "AIErrorResponseError",
     "AIErrorResponseErrorCode",
+    "AIModel",
+    "AIModelList",
     "AIRequest",
     "AIUsage",
     "Balance",
     "CallRecording",
     "CallerCountryRate",
     "ChatCompletionRequest",
+    "ChatContentPart",
+    "ChatContentPartImageUrl",
     "ChatExtraArgs",
     "ChatExtraArgsStop",
     "ChatExtraArgsToolChoice",
@@ -98,6 +103,8 @@ __all__ = [
     "ListCallRecordingsResponse",
     "ListInboundTrunksResponse",
     "ListMediaResponse",
+    "ListRcsAgentsResponse",
+    "ListRcsTemplatesResponse",
     "ListWhatsappBusinessesResponse",
     "ListWhatsappInteractivesResponse",
     "ListWhatsappNumbersResponse",
@@ -111,11 +118,31 @@ __all__ = [
     "NumberPackage",
     "NumberPackageCategory",
     "NumberPrice",
+    "OpenAIChatRequest",
+    "OpenAIChatRequestStreamOptions",
+    "OpenAIChatResponse",
+    "OpenAIChatResponseChoicesInner",
+    "OpenAIErrorResponse",
+    "OpenAIErrorResponseError",
+    "OpenAITranscription",
+    "OpenAIUsage",
+    "OpenAIUsageCompletionTokensDetails",
+    "OpenAIUsagePromptTokensDetails",
     "OrderedPack",
     "Paging",
     "PostInboundOrder",
     "PostVoiceCall",
+    "RcsAgent",
+    "RcsCapabilities",
+    "RcsCapabilitiesResponse",
+    "RcsCard",
+    "RcsMessageStatus",
+    "RcsMessageStatusResponse",
+    "RcsSuggestion",
+    "RcsTemplate",
     "ReleaseNumberResponse",
+    "RevokeRcsMessageRequest",
+    "RevokeRcsMessageResponse",
     "Send3CXRequest",
     "Send3CXRequestTo",
     "Send3CXResponse",
@@ -124,6 +151,8 @@ __all__ = [
     "Send3CXResponseDataToInner",
     "SendEmailRequest",
     "SendEmailResponse",
+    "SendRcsMessageRequest",
+    "SendRcsMessageResponse",
     "SendWhatsappMessageRequest",
     "SendWhatsappMessageResponse",
     "SmsRecord",
@@ -160,6 +189,7 @@ from parinfinity.api.email_api import EmailApi as EmailApi
 from parinfinity.api.flow_api import FlowApi as FlowApi
 from parinfinity.api.media_api import MediaApi as MediaApi
 from parinfinity.api.numbers_api import NumbersApi as NumbersApi
+from parinfinity.api.rcs_api import RCSApi as RCSApi
 from parinfinity.api.sms_api import SMSApi as SMSApi
 from parinfinity.api.voice_api import VoiceApi as VoiceApi
 from parinfinity.api.whats_app_api import WhatsAppApi as WhatsAppApi
@@ -186,12 +216,16 @@ from parinfinity.exceptions import UnprocessableEntityException as Unprocessable
 from parinfinity.models.ai_error_response import AIErrorResponse as AIErrorResponse
 from parinfinity.models.ai_error_response_error import AIErrorResponseError as AIErrorResponseError
 from parinfinity.models.ai_error_response_error_code import AIErrorResponseErrorCode as AIErrorResponseErrorCode
+from parinfinity.models.ai_model import AIModel as AIModel
+from parinfinity.models.ai_model_list import AIModelList as AIModelList
 from parinfinity.models.ai_request import AIRequest as AIRequest
 from parinfinity.models.ai_usage import AIUsage as AIUsage
 from parinfinity.models.balance import Balance as Balance
 from parinfinity.models.call_recording import CallRecording as CallRecording
 from parinfinity.models.caller_country_rate import CallerCountryRate as CallerCountryRate
 from parinfinity.models.chat_completion_request import ChatCompletionRequest as ChatCompletionRequest
+from parinfinity.models.chat_content_part import ChatContentPart as ChatContentPart
+from parinfinity.models.chat_content_part_image_url import ChatContentPartImageUrl as ChatContentPartImageUrl
 from parinfinity.models.chat_extra_args import ChatExtraArgs as ChatExtraArgs
 from parinfinity.models.chat_extra_args_stop import ChatExtraArgsStop as ChatExtraArgsStop
 from parinfinity.models.chat_extra_args_tool_choice import ChatExtraArgsToolChoice as ChatExtraArgsToolChoice
@@ -238,6 +272,8 @@ from parinfinity.models.kyc_type import KycType as KycType
 from parinfinity.models.list_call_recordings_response import ListCallRecordingsResponse as ListCallRecordingsResponse
 from parinfinity.models.list_inbound_trunks_response import ListInboundTrunksResponse as ListInboundTrunksResponse
 from parinfinity.models.list_media_response import ListMediaResponse as ListMediaResponse
+from parinfinity.models.list_rcs_agents_response import ListRcsAgentsResponse as ListRcsAgentsResponse
+from parinfinity.models.list_rcs_templates_response import ListRcsTemplatesResponse as ListRcsTemplatesResponse
 from parinfinity.models.list_whatsapp_businesses_response import ListWhatsappBusinessesResponse as ListWhatsappBusinessesResponse
 from parinfinity.models.list_whatsapp_interactives_response import ListWhatsappInteractivesResponse as ListWhatsappInteractivesResponse
 from parinfinity.models.list_whatsapp_numbers_response import ListWhatsappNumbersResponse as ListWhatsappNumbersResponse
@@ -251,11 +287,31 @@ from parinfinity.models.number_order_package import NumberOrderPackage as Number
 from parinfinity.models.number_package import NumberPackage as NumberPackage
 from parinfinity.models.number_package_category import NumberPackageCategory as NumberPackageCategory
 from parinfinity.models.number_price import NumberPrice as NumberPrice
+from parinfinity.models.open_ai_chat_request import OpenAIChatRequest as OpenAIChatRequest
+from parinfinity.models.open_ai_chat_request_stream_options import OpenAIChatRequestStreamOptions as OpenAIChatRequestStreamOptions
+from parinfinity.models.open_ai_chat_response import OpenAIChatResponse as OpenAIChatResponse
+from parinfinity.models.open_ai_chat_response_choices_inner import OpenAIChatResponseChoicesInner as OpenAIChatResponseChoicesInner
+from parinfinity.models.open_ai_error_response import OpenAIErrorResponse as OpenAIErrorResponse
+from parinfinity.models.open_ai_error_response_error import OpenAIErrorResponseError as OpenAIErrorResponseError
+from parinfinity.models.open_ai_transcription import OpenAITranscription as OpenAITranscription
+from parinfinity.models.open_ai_usage import OpenAIUsage as OpenAIUsage
+from parinfinity.models.open_ai_usage_completion_tokens_details import OpenAIUsageCompletionTokensDetails as OpenAIUsageCompletionTokensDetails
+from parinfinity.models.open_ai_usage_prompt_tokens_details import OpenAIUsagePromptTokensDetails as OpenAIUsagePromptTokensDetails
 from parinfinity.models.ordered_pack import OrderedPack as OrderedPack
 from parinfinity.models.paging import Paging as Paging
 from parinfinity.models.post_inbound_order import PostInboundOrder as PostInboundOrder
 from parinfinity.models.post_voice_call import PostVoiceCall as PostVoiceCall
+from parinfinity.models.rcs_agent import RcsAgent as RcsAgent
+from parinfinity.models.rcs_capabilities import RcsCapabilities as RcsCapabilities
+from parinfinity.models.rcs_capabilities_response import RcsCapabilitiesResponse as RcsCapabilitiesResponse
+from parinfinity.models.rcs_card import RcsCard as RcsCard
+from parinfinity.models.rcs_message_status import RcsMessageStatus as RcsMessageStatus
+from parinfinity.models.rcs_message_status_response import RcsMessageStatusResponse as RcsMessageStatusResponse
+from parinfinity.models.rcs_suggestion import RcsSuggestion as RcsSuggestion
+from parinfinity.models.rcs_template import RcsTemplate as RcsTemplate
 from parinfinity.models.release_number_response import ReleaseNumberResponse as ReleaseNumberResponse
+from parinfinity.models.revoke_rcs_message_request import RevokeRcsMessageRequest as RevokeRcsMessageRequest
+from parinfinity.models.revoke_rcs_message_response import RevokeRcsMessageResponse as RevokeRcsMessageResponse
 from parinfinity.models.send3_cx_request import Send3CXRequest as Send3CXRequest
 from parinfinity.models.send3_cx_request_to import Send3CXRequestTo as Send3CXRequestTo
 from parinfinity.models.send3_cx_response import Send3CXResponse as Send3CXResponse
@@ -264,6 +320,8 @@ from parinfinity.models.send3_cx_response_data_from import Send3CXResponseDataFr
 from parinfinity.models.send3_cx_response_data_to_inner import Send3CXResponseDataToInner as Send3CXResponseDataToInner
 from parinfinity.models.send_email_request import SendEmailRequest as SendEmailRequest
 from parinfinity.models.send_email_response import SendEmailResponse as SendEmailResponse
+from parinfinity.models.send_rcs_message_request import SendRcsMessageRequest as SendRcsMessageRequest
+from parinfinity.models.send_rcs_message_response import SendRcsMessageResponse as SendRcsMessageResponse
 from parinfinity.models.send_whatsapp_message_request import SendWhatsappMessageRequest as SendWhatsappMessageRequest
 from parinfinity.models.send_whatsapp_message_response import SendWhatsappMessageResponse as SendWhatsappMessageResponse
 from parinfinity.models.sms_record import SmsRecord as SmsRecord
