@@ -69,7 +69,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.WhatsAppApi(api_client)
-    send_whatsapp_message_request = parinfinity.SendWhatsappMessageRequest() # SendWhatsappMessageRequest | 
+    send_whatsapp_message_request = {"message_type":"text","from":"15551234567","to":"12025550123","message":"Hello"} # SendWhatsappMessageRequest | 
 
     try:
         # Send a WhatsApp message

@@ -398,7 +398,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.RCSApi(api_client)
-    revoke_rcs_message_request = parinfinity.RevokeRcsMessageRequest() # RevokeRcsMessageRequest | 
+    revoke_rcs_message_request = {"message_id":"0b7f2c3e-6a41-4c2d-9d55-2f1e8a7b9c10"} # RevokeRcsMessageRequest | 
 
     try:
         # Take back an RCS message
@@ -511,7 +511,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.RCSApi(api_client)
-    send_rcs_message_request = parinfinity.SendRcsMessageRequest() # SendRcsMessageRequest | 
+    send_rcs_message_request = {"from":"my-agent","to":"12025550123","message_type":"text","traffic_type":"transaction","message":"Your order has been shipped"} # SendRcsMessageRequest | 
 
     try:
         # Send an RCS message

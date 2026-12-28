@@ -193,7 +193,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.SMSApi(api_client)
-    sms_send = parinfinity.SmsSend() # SmsSend | 
+    sms_send = {"from":"12345","to":"12025550123","message":"This is a test message","bind_name":"bind1"} # SmsSend | 
 
     try:
         # Send a SMS
@@ -295,7 +295,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.SMSApi(api_client)
-    sms_send_batch = parinfinity.SmsSendBatch() # SmsSendBatch | 
+    sms_send_batch = {"from":"12345","phone_numbers":["12025550123","12025550124"],"message":"This is a test message","bind_name":"bind1","campaign_name":"Test Campaign"} # SmsSendBatch | 
 
     try:
         # Send Bulk SMS

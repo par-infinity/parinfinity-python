@@ -60,7 +60,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.AIApi(api_client)
-    chat_completion_request = parinfinity.ChatCompletionRequest() # ChatCompletionRequest | 
+    chat_completion_request = {"model":"your-model","messages":[{"role":"user","content":"Hello"}]} # ChatCompletionRequest | 
     idempotency_key = 'order-1042-summary' # str | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
 
     try:
@@ -159,7 +159,7 @@ configuration.api_key['ApiKeyAuth'] = os.environ["API_KEY"]
 with parinfinity.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = parinfinity.AIApi(api_client)
-    open_ai_chat_request = parinfinity.OpenAIChatRequest() # OpenAIChatRequest | 
+    open_ai_chat_request = {"model":"your-model","messages":[{"role":"user","content":"Hello"}]} # OpenAIChatRequest | 
     idempotency_key = 'order-1042-summary' # str | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
 
     try:

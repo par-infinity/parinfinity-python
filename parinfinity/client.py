@@ -68,7 +68,7 @@ class _Transport(ApiClient):
         self._timeout = timeout
         self._max_retries = max_retries
         self._max_wait = max_wait
-        self.user_agent = "parinfinity-python/0.2.0"
+        self.user_agent = "parinfinity-python/0.2.1"
 
     def call_api(self, method, url, header_params=None, body=None, post_params=None, _request_timeout=None):
         attempt = 0
